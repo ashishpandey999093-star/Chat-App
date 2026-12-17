@@ -1,17 +1,17 @@
 import { Router } from 'express';
 
-export function authRoutes(identity, { demo }) {
+export function authRoutes(controller, { demo }) {
   const routes = Router();
   if (demo) {
-    routes.post('/demo', async (req, res) => res.json(await identity.demoSession(req.body?.actor)));
+    routes.post('/demo', controller.signInDemo);
   } else {
-    routes.post('/firebase', async (req, res) => res.json(await identity.firebaseSession(req.body, req.ip)));
+    routes.post('/firebase', controller.signInWithFirebase);
   }
   return routes;
 }
 
-export function peopleRoutes(identity) {
+export function peopleRoutes(controller) {
   const routes = Router();
-  routes.get('/', async (req, res) => res.json({ people: await identity.people(req.auth.userId, req.query.q) }));
+  routes.get('/', controller.listPeople);
   return routes;
 }

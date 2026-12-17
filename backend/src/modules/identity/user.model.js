@@ -6,8 +6,7 @@ export function userModel(connection) {
     email: { type: String, required: true, unique: true },
     name: { type: String, required: true },
     color: { type: String, required: true },
-    firebaseUid: { type: String, unique: true, sparse: true },
-    password: { type: String, select: false, required() { return !this.firebaseUid; } },
+    firebaseUid: { type: String, required: true, unique: true },
   });
   return connection.model('User', schema);
 }

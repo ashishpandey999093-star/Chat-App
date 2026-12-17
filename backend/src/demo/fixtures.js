@@ -11,7 +11,8 @@ export function demoRepositories() {
     { _id: 'jordan', name: 'Jordan Lee', color: 'teal' },
     { _id: 'sam', name: 'Sam Rivera', color: 'amber' },
   ];
-  for (const person of people) accounts.set(person._id, { ...person, email: `${person._id}@example.test` });
+  for (const person of people)
+    accounts.set(person._id, { ...person, email: `${person._id}@example.test` });
 
   function ensure(id, members) {
     if (!rooms.has(id)) {
@@ -64,15 +65,24 @@ export function demoRepositories() {
   return {
     users: {
       byId: (id) => accounts.get(id),
-      people: (viewer, search) => [...accounts.values()].filter((account) =>
-        account._id !== viewer && account.name.toLowerCase().includes(search.toLowerCase())).slice(0, 30),
+      people: (viewer, search) =>
+        [...accounts.values()]
+          .filter(
+            (account) =>
+              account._id !== viewer && account.name.toLowerCase().includes(search.toLowerCase()),
+          )
+          .slice(0, 30),
     },
     messaging: {
       ensure,
       byId: (id) => rooms.get(id),
-      forUser: (viewer) => allRooms(viewer).sort((first, second) => second.updatedAt - first.updatedAt).slice(0, 100),
+      forUser: (viewer) =>
+        allRooms(viewer)
+          .sort((first, second) => second.updatedAt - first.updatedAt)
+          .slice(0, 100),
       peerIds: (viewer) => [...new Set(allRooms(viewer).flatMap((room) => room.members))],
       latest: (id) => threads.get(id).at(-1),
+      inConversation: (id, messageId) => threads.get(id).find((item) => item._id === messageId),
       history(id, before) {
         const list = threads.get(id);
         const end = before ? list.findIndex((item) => item._id === before) : list.length;

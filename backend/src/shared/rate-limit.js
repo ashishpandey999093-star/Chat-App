@@ -13,7 +13,7 @@ export function redisCounter(redis) {
 export function rateLimits(count) {
   return {
     async enforce(action, subject, maximum, seconds) {
-      if (await count(`${action}:${subject}`, seconds) > maximum) {
+      if ((await count(`${action}:${subject}`, seconds)) > maximum) {
         throw new AppError(429, 'Too many attempts. Please try again later.');
       }
     },

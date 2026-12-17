@@ -28,7 +28,7 @@ flowchart TD
 
 On first sign-in, the backend saves the display name from the verified Google profile. People search waits 150 ms after the last keystroke, then requests up to 30 case-insensitive partial name matches, sorted alphabetically. The signed-in user is excluded.
 
-The backend is a modular monolith. One Express process serves both the HTTP API and Socket.IO. Feature services handle authorization and business rules, repositories handle storage, and the Socket.IO gateway publishes events to the participants. Existing accounts created before Google sign-in can link once using their original chat password and a Google account with the same verified email.
+The backend is a modular monolith. One Express process serves both the HTTP API and Socket.IO. Feature services handle authorization and business rules, repositories handle storage, and the Socket.IO gateway publishes events to the participants. Authentication is Google-only via Firebase (with an in-memory local demo mode for development).
 
 ## Tech stack
 
@@ -119,15 +119,15 @@ frontend/
 backend/
   src/
     index.js                Process startup and shutdown
-    app.js                  Express routes and error responses
+    app.js                  Express setup and route registration
     runtime.js              Dependency wiring and readiness
     modules/
-      identity/             Firebase verification, profiles, and sessions
-      messaging/            Conversations, messages, and image access
-      realtime/             Socket.IO gateway and live presence
+      identity/             Sign-in and people controllers, HTTP auth middleware, sessions
+      messaging/            Conversation and message controllers, upload middleware, services
+      realtime/             Socket.IO gateway and presence service
     infrastructure/         MongoDB and Redis connections
     demo/                   In-memory demo adapters and fixtures
-    shared/                 Input validation, errors, and rate limiting
+    shared/                 JSON responses, error middleware, input, and rate limiting
   test/                     HTTP, Socket.IO, MongoDB, and Redis tests
 .github/workflows/ci.yml    Backend tests and frontend build
 render.yaml                 Render service definitions
@@ -144,6 +144,8 @@ Image bytes are saved in the message document. History responses include image m
 ## API reference
 
 Protected HTTP endpoints use `Authorization: Bearer <chat-jwt>`. The Socket.IO client sends the same JWT in `auth.token` when connecting.
+
+JSON API responses use `statusCode`, `success`, `message`, and `data`. Errors set `success` to `false` and `data` to `null`. The frontend unwraps successful responses in `api.js`. Successful image downloads return image bytes, and `/health` returns its readiness status.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
